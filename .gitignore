@@ -1,0 +1,13 @@
+birdclef-2026
+research
+graphify-out
+.omx
+.codex
+.agent
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+build/
+commit_history/
