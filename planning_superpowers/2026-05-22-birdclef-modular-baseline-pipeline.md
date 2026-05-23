@@ -886,7 +886,7 @@ git commit -m "feat: add reproducible birdclef eda report"
 - Create: `tests/fixtures/audio.py`
 - Create: `tests/test_audio.py`
 
-- [ ] **Step 1: Write deterministic audio fixture helper**
+- [x] **Step 1: Write deterministic audio fixture helper**
 
 Add to `tests/fixtures/audio.py`:
 
@@ -901,7 +901,7 @@ def sine_wave(sample_rate: int = 32_000, seconds: float = 0.25, freq_hz: float =
     return torch.sin(2 * torch.pi * freq_hz * t).unsqueeze(0)
 ```
 
-- [ ] **Step 2: Write failing tests for crop/pad and mel shape**
+- [x] **Step 2: Write failing tests for crop/pad and mel shape**
 
 Add to `tests/test_audio.py`:
 
@@ -943,7 +943,7 @@ def test_waveform_to_logmel_returns_pseudo_rgb_tensor() -> None:
     assert torch.isfinite(mel).all()
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run:
 
@@ -953,7 +953,7 @@ uv run pytest tests/test_audio.py -q
 
 Expected: FAIL because `birdclef2026.audio` does not exist.
 
-- [ ] **Step 4: Implement `audio.py`**
+- [x] **Step 4: Implement `audio.py`**
 
 ```python
 from __future__ import annotations
@@ -1013,7 +1013,7 @@ def waveform_to_logmel(waveform: torch.Tensor, cfg: AudioConfig) -> torch.Tensor
     return mel.repeat(3, 1, 1)
 ```
 
-- [ ] **Step 5: Run tests to verify pass**
+- [x] **Step 5: Run tests to verify pass**
 
 Run:
 
@@ -1040,7 +1040,7 @@ git commit -m "feat: add audio preprocessing utilities"
 - Create: `src/birdclef2026/labels.py`
 - Create: `tests/test_labels.py`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add to `tests/test_labels.py`:
 
@@ -1070,7 +1070,7 @@ def test_encode_multilabel_ignores_empty_tokens() -> None:
     assert torch.equal(label, torch.tensor([1.0, 0.0, 0.0]))
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1080,7 +1080,7 @@ uv run pytest tests/test_labels.py -q
 
 Expected: FAIL because `birdclef2026.labels` does not exist.
 
-- [ ] **Step 3: Implement `labels.py`**
+- [x] **Step 3: Implement `labels.py`**
 
 ```python
 from __future__ import annotations
@@ -1107,7 +1107,7 @@ def encode_multilabel(primary_label_field: str, label2idx: dict[str, int]) -> to
     return target
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
@@ -1135,7 +1135,7 @@ git commit -m "feat: add label encoders"
 - Create: `src/birdclef2026/split.py`
 - Create: `tests/test_split.py`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add to `tests/test_split.py`:
 
@@ -1163,7 +1163,7 @@ def test_stratified_split_keeps_singleton_labels_in_train() -> None:
     assert len(train_df) + len(val_df) == len(df)
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1173,7 +1173,7 @@ uv run pytest tests/test_split.py -q
 
 Expected: FAIL because `birdclef2026.split` does not exist.
 
-- [ ] **Step 3: Implement `seed.py`**
+- [x] **Step 3: Implement `seed.py`**
 
 ```python
 from __future__ import annotations
@@ -1205,7 +1205,7 @@ def set_reproducibility(seed: int = 42, deterministic: bool = True) -> None:
             torch.use_deterministic_algorithms(True)
 ```
 
-- [ ] **Step 4: Implement `split.py`**
+- [x] **Step 4: Implement `split.py`**
 
 ```python
 from __future__ import annotations
@@ -1236,7 +1236,7 @@ def stratified_split_keep_singletons_in_train(
     return train_df.reset_index(drop=True), val_df.reset_index(drop=True)
 ```
 
-- [ ] **Step 5: Run tests to verify pass**
+- [x] **Step 5: Run tests to verify pass**
 
 Run:
 
@@ -1244,7 +1244,7 @@ Run:
 uv run pytest tests/test_split.py -q
 ```
 
-Expected: `1 passed`.
+Expected: focused split/seed tests pass (`3 passed` in implementation).
 
 - [ ] **Step 6: Commit**
 
@@ -1263,7 +1263,7 @@ git commit -m "feat: add deterministic split helpers"
 - Create: `src/birdclef2026/dataset.py`
 - Create: `tests/test_dataset.py`
 
-- [ ] **Step 1: Write failing dataset tests using monkeypatched audio loading**
+- [x] **Step 1: Write failing dataset tests using monkeypatched audio loading**
 
 Add to `tests/test_dataset.py`:
 
@@ -1301,7 +1301,7 @@ def test_train_audio_dataset_returns_mel_and_label(monkeypatch) -> None:
     assert target.tolist() == [1.0, 0.0]
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1309,9 +1309,9 @@ Run:
 uv run pytest tests/test_dataset.py -q
 ```
 
-Expected: FAIL because `birdclef2026.dataset` does not exist.
+Observed: FAIL with `ModuleNotFoundError: No module named 'birdclef2026.dataset'` before implementation.
 
-- [ ] **Step 3: Implement `dataset.py`**
+- [x] **Step 3: Implement `dataset.py`**
 
 ```python
 from __future__ import annotations
@@ -1354,7 +1354,7 @@ class TrainAudioDataset(Dataset):
         return mel, target
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
@@ -1362,7 +1362,7 @@ Run:
 uv run pytest tests/test_dataset.py -q
 ```
 
-Expected: `1 passed`.
+Observed: `2 passed`. Implementation covers `TrainAudioDataset` plus `SoundscapeWindowDataset` for labeled 5-second soundscape windows; full pytest passed (`24 passed`). Task-scoped ruff passed for `src/birdclef2026/dataset.py` and `tests/test_dataset.py`. Full-project ruff still has pre-existing unrelated `main.ipynb`, `eda.py`, `paths.py`, and `scripts/run_eda.py` findings.
 
 - [ ] **Step 5: Commit**
 
@@ -1381,7 +1381,7 @@ git commit -m "feat: add train audio dataset"
 - Create: `src/birdclef2026/model.py`
 - Create: `tests/test_model.py`
 
-- [ ] **Step 1: Write failing tests for logits and loss scalar**
+- [x] **Step 1: Write failing tests for logits and loss scalar**
 
 Add to `tests/test_model.py`:
 
@@ -1408,7 +1408,7 @@ def test_model_forward_returns_num_class_logits() -> None:
     assert logits.shape == (2, 5)
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1416,9 +1416,9 @@ Run:
 uv run pytest tests/test_model.py -q
 ```
 
-Expected: FAIL because `birdclef2026.model` does not exist.
+Observed: FAIL with `ModuleNotFoundError: No module named 'birdclef2026.model'` before implementation.
 
-- [ ] **Step 3: Implement `model.py`**
+- [x] **Step 3: Implement `model.py`**
 
 ```python
 from __future__ import annotations
@@ -1466,7 +1466,7 @@ class BirdCLEFModel(nn.Module):
         return self.classifier(features)
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
@@ -1474,7 +1474,7 @@ Run:
 uv run pytest tests/test_model.py -q
 ```
 
-Expected: `2 passed`.
+Observed: `2 passed`. Full pytest passed (`26 passed`). Task-scoped ruff passed for `src/birdclef2026/model.py` and `tests/test_model.py`.
 
 - [ ] **Step 5: Commit**
 
@@ -1493,7 +1493,7 @@ git commit -m "feat: add baseline model and focal loss"
 - Create: `src/birdclef2026/metrics.py`
 - Create: `tests/test_metrics.py`
 
-- [ ] **Step 1: Write failing metric tests**
+- [x] **Step 1: Write failing metric tests**
 
 Add to `tests/test_metrics.py`:
 
@@ -1530,7 +1530,7 @@ def test_macro_roc_auc_returns_nan_when_all_classes_empty() -> None:
     assert np.isnan(macro_roc_auc_skip_empty(y_true, y_score))
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1538,9 +1538,9 @@ Run:
 uv run pytest tests/test_metrics.py -q
 ```
 
-Expected: FAIL because `birdclef2026.metrics` does not exist.
+Observed: FAIL with `ModuleNotFoundError: No module named 'birdclef2026.metrics'` before implementation.
 
-- [ ] **Step 3: Implement `metrics.py`**
+- [x] **Step 3: Implement `metrics.py`**
 
 ```python
 from __future__ import annotations
@@ -1565,15 +1565,17 @@ def macro_roc_auc_skip_empty(y_true: np.ndarray, y_score: np.ndarray) -> float:
     return float(np.mean(aucs))
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
 ```bash
 uv run pytest tests/test_metrics.py -q
+uv run pytest -q
+uv run ruff check src/birdclef2026/metrics.py tests/test_metrics.py
 ```
 
-Expected: `2 passed`.
+Observed: focused metric tests passed (`2 passed`), full pytest passed (`28 passed`), and task-scoped ruff passed.
 
 - [ ] **Step 5: Commit**
 
@@ -1592,7 +1594,7 @@ git commit -m "feat: add birdclef validation metric"
 - Create: `src/birdclef2026/train.py`
 - Create: `scripts/smoke_train.py`
 
-- [ ] **Step 1: Implement `train.py` with explicit scalar logging boundaries**
+- [x] **Step 1: Implement `train.py` with explicit scalar logging boundaries**
 
 ```python
 from __future__ import annotations
@@ -1711,7 +1713,7 @@ def run_training(cfg: TrainConfig, smoke: bool = False) -> Path:
     return checkpoint_path
 ```
 
-- [ ] **Step 2: Implement `scripts/smoke_train.py`**
+- [x] **Step 2: Implement `scripts/smoke_train.py`**
 
 ```python
 from birdclef2026.config import TrainConfig
@@ -1723,7 +1725,7 @@ if __name__ == "__main__":
     print(path)
 ```
 
-- [ ] **Step 3: Run smoke training**
+- [x] **Step 3: Run smoke training**
 
 Run:
 
@@ -1983,7 +1985,7 @@ git commit -m "feat: add birdclef cli"
 **Files:**
 - Create: `notebooks/birdclef_2026_modular_baseline.py`
 
-- [ ] **Step 1: Write notebook script**
+- [x] **Step 1: Write notebook script**
 
 ```python
 # %% [markdown]
@@ -2032,7 +2034,7 @@ if Path(checkpoint_path).exists():
     print(f"Submission written to: {output_path}")
 ```
 
-- [ ] **Step 2: Verify script imports**
+- [x] **Step 2: Verify script imports**
 
 Run:
 
@@ -2058,7 +2060,7 @@ git commit -m "docs: add modular baseline notebook script"
 **Files:**
 - Modify: files changed by earlier tasks only when tests expose defects.
 
-- [ ] **Step 1: Run formatter/linter check**
+- [x] **Step 1: Run formatter/linter check**
 
 Run:
 
@@ -2070,7 +2072,7 @@ uv run ruff check .
 
 Expected: both commands exit with status 0.
 
-- [ ] **Step 2: Run unit tests**
+- [x] **Step 2: Run unit tests**
 
 Run:
 
@@ -2080,7 +2082,7 @@ uv run pytest
 
 Expected: all tests pass.
 
-- [ ] **Step 3: Run smoke training**
+- [x] **Step 3: Run smoke training**
 
 Run:
 
@@ -2091,6 +2093,10 @@ uv run birdclef2026 smoke-train
 Expected: command exits with status 0 and writes `artifacts/checkpoints/smoke.pt`.
 
 - [ ] **Step 4: Run local public inference smoke if `test_soundscapes/` public sample exists**
+
+Observed during Task 15: skipped as pass/fail gate because local `birdclef-2026/test_soundscapes/`
+has no public `.ogg` sample and default `artifacts/checkpoints/baseline.pt` is not present; smoke
+training did create `artifacts/checkpoints/smoke.pt`.
 
 Run:
 
@@ -2130,6 +2136,191 @@ git status --short
 ```
 
 Expected: no uncommitted source changes except ignored artifacts such as `artifacts/checkpoints/` and `submission.csv`.
+
+---
+
+### Task 16: Train a Real Baseline Checkpoint
+
+**Objective:** Produce a real `artifacts/checkpoints/baseline.pt` checkpoint for submission inference. The existing `smoke.pt` only proves pipeline continuity and must not be treated as a real competition model.
+
+**Files:**
+- Modify: `configs/baseline.yaml` only if runtime/model settings need explicit tuning.
+- Create/Update: `artifacts/checkpoints/baseline.pt` as a local artifact, not a source file.
+- Create/Update: optional training notes under `reports/` if metrics are recorded.
+
+- [x] **Step 1: Confirm training config and resource budget**
+
+Check that `TrainConfig` / `configs/baseline.yaml` uses CPU/GPU settings appropriate for the local machine and that training does not depend on hidden test data.
+
+- [x] **Step 2: Run full baseline training**
+
+```bash
+cd /home/furkan/Projects/Kaggle_BirdCLEF_2026
+uv run birdclef2026 train
+```
+
+Expected: command exits with status 0 and writes:
+
+```text
+artifacts/checkpoints/baseline.pt
+```
+
+- [x] **Step 3: Verify checkpoint payload**
+
+```bash
+python - <<'PY'
+import torch
+ckpt = torch.load('artifacts/checkpoints/baseline.pt', map_location='cpu')
+required = {'model_state_dict', 'model_name', 'num_classes', 'class_columns', 'audio_config', 'metrics'}
+missing = required - set(ckpt)
+assert not missing, missing
+assert ckpt['num_classes'] == 234
+assert len(ckpt['class_columns']) == 234
+print(ckpt['model_name'], ckpt['metrics'])
+PY
+```
+
+Expected: required keys exist, `num_classes == 234`, and the metric dictionary is printed.
+
+---
+
+### Task 17: Run Submission Inference Smoke
+
+**Objective:** Prove that the inference pipeline can generate a Kaggle-shaped `submission.csv` from `sample_submission.csv`, `test_soundscapes/`, and a checkpoint.
+
+**Files:**
+- Create/Update: `submission.csv` as a local artifact, not a source file.
+- Modify source only if this smoke exposes a real defect.
+
+- [ ] **Step 1: Confirm local/public test soundscape availability**
+
+```bash
+find birdclef-2026/test_soundscapes -maxdepth 1 -name '*.ogg' -print
+```
+
+Expected: at least one `.ogg` file exists locally. If none exist, this task must be run inside Kaggle Notebook scoring/dry-run context where hidden/public test files are mounted.
+
+- [ ] **Step 2: Run inference with the real baseline checkpoint**
+
+```bash
+uv run birdclef2026 infer
+```
+
+Expected: command exits with status 0 and writes `submission.csv`.
+
+- [ ] **Step 3: Validate submission schema and probability range**
+
+```bash
+python - <<'PY'
+import pandas as pd
+sample = pd.read_csv('birdclef-2026/sample_submission.csv')
+sub = pd.read_csv('submission.csv')
+assert sub.columns.tolist() == sample.columns.tolist()
+assert sub.shape == sample.shape
+probs = sub.drop(columns=['row_id'])
+assert probs.ge(0).all().all()
+assert probs.le(1).all().all()
+assert sub['row_id'].tolist() == sample['row_id'].tolist()
+print(sub.shape)
+PY
+```
+
+Expected: shape and columns match `sample_submission.csv`; all probabilities are in `[0, 1]`.
+
+---
+
+### Task 18: Kaggle Offline Notebook Dry Run
+
+**Objective:** Verify that the notebook submission path works under Kaggle Code Competition constraints: CPU, internet disabled, attached inputs only, and output file named exactly `submission.csv`.
+
+**Files:**
+- Modify: `notebooks/birdclef_2026_modular_baseline.py` only if dry-run exposes notebook orchestration defects.
+- Create: Kaggle Notebook version/export outside source if needed.
+
+- [ ] **Step 1: Package/attach required assets**
+
+Ensure these are available as Kaggle inputs or notebook files:
+
+```text
+src/birdclef2026/
+configs/baseline.yaml
+artifacts/checkpoints/baseline.pt
+pyproject.toml or an equivalent install/import path
+```
+
+Also confirm external dependencies are available offline in the Kaggle environment or packaged as allowed Kaggle inputs.
+
+- [ ] **Step 2: Run the modular notebook script locally as a final syntax/import check**
+
+```bash
+uv run python -m py_compile notebooks/birdclef_2026_modular_baseline.py
+```
+
+Expected: exits with status 0.
+
+- [ ] **Step 3: Run Kaggle Notebook with internet disabled and CPU selected**
+
+Expected:
+
+```text
+submission.csv
+```
+
+is created in the notebook working directory without manual interaction.
+
+- [ ] **Step 4: Check runtime budget**
+
+Expected: notebook startup + inference stays under the official CPU runtime limit (<= 90 minutes).
+
+---
+
+### Task 19: Final Submission Readiness Review
+
+**Objective:** Decide whether the current baseline is safe to submit and document the exact artifact/version used.
+
+**Files:**
+- Update: `STATE.md`
+- Optional: create a submission note under `reports/` with checkpoint, metrics, command outputs, and Kaggle notebook version.
+
+- [ ] **Step 1: Re-run local source quality gate**
+
+```bash
+uv run ruff format --check .
+uv run ruff check .
+uv run pytest
+```
+
+Expected: all commands exit with status 0.
+
+- [ ] **Step 2: Record artifact provenance**
+
+Capture:
+
+```text
+checkpoint path
+checkpoint metrics
+class column count/order source
+training command
+notebook version/export
+dependency lock status
+```
+
+- [ ] **Step 3: Confirm Kaggle rule compliance**
+
+Check against `.agent/rules/`:
+
+```text
+internet disabled
+CPU runtime <= 90 minutes
+output named exactly submission.csv
+234 species probability columns
+no hidden-test leakage/manual labeling
+allowed external assets only
+```
+
+- [ ] **Step 4: Submit only after `submission.csv` validates**
+
+Expected: Kaggle accepts the notebook/submission format. Track daily submission count and selected final submissions.
 
 ---
 

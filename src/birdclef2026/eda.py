@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -55,8 +56,10 @@ def _ffprobe_audio_info(path: Path) -> dict[str, object]:
     result = subprocess.run(
         [
             "ffprobe",
-            "-v", "quiet",
-            "-print_format", "json",
+            "-v",
+            "quiet",
+            "-print_format",
+            "json",
             "-show_streams",
             str(path),
         ],
@@ -86,7 +89,7 @@ def sample_audio_metadata(
     sample = train_df.sample(n=min(sample_size, len(train_df)), random_state=seed)
     records: list[dict[str, object]] = []
     for row in sample.itertuples(index=False):
-        filename = str(getattr(row, "filename"))
+        filename = str(row.filename)
         path = audio_root / filename
         try:
             info = _ffprobe_audio_info(path)
@@ -162,6 +165,13 @@ def write_eda_report(
     collection_counts = collection_distribution(train_df)
 
     # --- Write markdown report ---
+    median_recordings = class_summary["median_recordings_per_species"]
+    readable_files = int(audio_metadata["ok"].sum()) if not audio_metadata.empty else 0
+    leakage_note = (
+        "- Keep soundscape validation leakage-safe; do not manually label validation "
+        "or hidden test rows."
+    )
+
     report = output_dir / "birdclef_eda.md"
     report.write_text(
         "\n".join(
@@ -177,7 +187,7 @@ def write_eda_report(
                 "## Class Distribution",
                 f"- species count: {class_summary['num_species']}",
                 f"- min recordings/species: {class_summary['min_recordings_per_species']}",
-                f"- median recordings/species: {class_summary['median_recordings_per_species']:.2f}",
+                f"- median recordings/species: {median_recordings:.2f}",
                 f"- max recordings/species: {class_summary['max_recordings_per_species']}",
                 f"- biological class counts: {class_summary['class_name_counts']}",
                 f"- class imbalance figure: `{class_plot}`",
@@ -193,14 +203,14 @@ def write_eda_report(
                 "",
                 "## Audio Metadata Sample",
                 f"- sampled files: {len(audio_metadata):,}",
-                f"- readable files: {int(audio_metadata['ok'].sum()) if not audio_metadata.empty else 0:,}",
+                f"- readable files: {readable_files:,}",
                 f"- duration figure: `{duration_plot}`",
                 "",
                 "## Modeling Implications",
                 "- Use taxonomy primary_label order for the 234 output columns.",
                 "- Use 5-second windows for validation and inference to match submission rows.",
                 "- Track long-tail species behavior separately from aggregate metrics.",
-                "- Keep soundscape validation leakage-safe; do not manually label validation or hidden test rows.",
+                leakage_note,
             ]
         )
         + "\n",

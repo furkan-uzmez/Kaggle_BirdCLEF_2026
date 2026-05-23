@@ -7,7 +7,6 @@ import pandas as pd
 from birdclef2026.eda import sample_audio_metadata, write_eda_report
 from birdclef2026.paths import resolve_data_dir
 
-
 if __name__ == "__main__":
     data_dir = resolve_data_dir()
     train_df = pd.read_csv(data_dir / "train.csv")
