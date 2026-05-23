@@ -11,3 +11,6 @@ __pycache__/
 dist/
 build/
 commit_history/
+reports/eda/birdclef_eda.md
+reports/eda/audio_metadata_sample.csv
+reports/eda/figures/*.png
