@@ -1493,7 +1493,7 @@ git commit -m "feat: add baseline model and focal loss"
 - Create: `src/birdclef2026/metrics.py`
 - Create: `tests/test_metrics.py`
 
-- [ ] **Step 1: Write failing metric tests**
+- [x] **Step 1: Write failing metric tests**
 
 Add to `tests/test_metrics.py`:
 
@@ -1530,7 +1530,7 @@ def test_macro_roc_auc_returns_nan_when_all_classes_empty() -> None:
     assert np.isnan(macro_roc_auc_skip_empty(y_true, y_score))
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1538,9 +1538,9 @@ Run:
 uv run pytest tests/test_metrics.py -q
 ```
 
-Expected: FAIL because `birdclef2026.metrics` does not exist.
+Observed: FAIL with `ModuleNotFoundError: No module named 'birdclef2026.metrics'` before implementation.
 
-- [ ] **Step 3: Implement `metrics.py`**
+- [x] **Step 3: Implement `metrics.py`**
 
 ```python
 from __future__ import annotations
@@ -1565,15 +1565,17 @@ def macro_roc_auc_skip_empty(y_true: np.ndarray, y_score: np.ndarray) -> float:
     return float(np.mean(aucs))
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
 ```bash
 uv run pytest tests/test_metrics.py -q
+uv run pytest -q
+uv run ruff check src/birdclef2026/metrics.py tests/test_metrics.py
 ```
 
-Expected: `2 passed`.
+Observed: focused metric tests passed (`2 passed`), full pytest passed (`28 passed`), and task-scoped ruff passed.
 
 - [ ] **Step 5: Commit**
 

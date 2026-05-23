@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 9 tamamlandı)
+> Son güncelleme: 2026-05-23 (Task 10 tamamlandı)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Implementasyon devam ediyor (Task 1–9 tamamlandı) |
+| Faz | Implementasyon devam ediyor (Task 1–10 tamamlandı) |
 
 ## Mevcut Dosya Yapısı
 
@@ -27,6 +27,7 @@ Kaggle_BirdCLEF_2026/
 │   │                            # soundscape_label_density, sample_audio_metadata, write_eda_report
 │   ├── dataset.py               # TrainAudioDataset, SoundscapeWindowDataset, load_soundscape_window
 │   ├── labels.py                # make_label_index, encode_primary_label, encode_multilabel
+│   ├── metrics.py               # macro_roc_auc_skip_empty (empty/no-negative sınıfları skip)
 │   ├── model.py                 # BirdCLEFModel timm backbone + FocalLoss
 │   ├── seed.py                  # set_reproducibility(seed, deterministic)
 │   ├── split.py                 # singleton-safe deterministic stratified validation split
@@ -44,6 +45,7 @@ Kaggle_BirdCLEF_2026/
 │   ├── test_labels.py           # 4 test: single-label + semicolon multi-label encoding
 │   ├── test_split.py            # 3 test: singleton-safe split, reproducibility, seed control
 │   ├── test_dataset.py          # 2 test: train clip + soundscape window Dataset tensor contract
+│   ├── test_metrics.py          # 2 test: competition-like macro ROC-AUC edge cases
 │   └── test_model.py            # 2 test: focal loss scalar + model logits shape
 ├── scripts/
 │   └── run_eda.py               # EDA rapor üretici (reports/eda/ çıktısı)
@@ -92,7 +94,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | 7 | Add Deterministic Split and Seed Helpers | ✅ Tamamlandı | `seed.py`, `split.py`, `tests/test_split.py` |
 | 8 | Add PyTorch Dataset Classes | ✅ Tamamlandı | `dataset.py`, `tests/test_dataset.py` |
 | 9 | Add Model and Loss Module | ✅ Tamamlandı | `model.py`, `tests/test_model.py` |
-| 10 | Add Competition-Like Macro ROC-AUC Metric | ❌ Yapılmadı | `metrics.py`, `tests/test_metrics.py` |
+| 10 | Add Competition-Like Macro ROC-AUC Metric | ✅ Tamamlandı | `metrics.py`, `tests/test_metrics.py` |
 | 11 | Add Training Loop and Smoke Training Script | ❌ Yapılmadı | `train.py`, `scripts/smoke_train.py` |
 | 12 | Add Inference and Submission Writer | ❌ Yapılmadı | `infer.py`, `tests/test_infer.py` |
 | 13 | Add CLI Entrypoints | ❌ Yapılmadı | `cli.py` |
@@ -101,9 +103,9 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **9 / 15** (Task 1–9)
+- Tamamlanan task: **10 / 15** (Task 1–10)
 - Aktif task: **Yok**
-- Sonraki task: **Task 10 — Add Competition-Like Macro ROC-AUC Metric**
+- Sonraki task: **Task 11 — Add Training Loop and Smoke Training Script**
 - Git commit: Bu oturumda commit yapılmadı; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
@@ -126,6 +128,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 16. Task 7 tamamlandı — seed.py (Python/NumPy/PyTorch seed kontrolü) + split.py (singleton label'ları train'de tutan stratified split) + tests/test_split.py (3 test). TDD red/green, focused pytest, full pytest ve task-scoped ruff check doğrulandı; commit adımı kullanıcı açıkça istemediği için atlandı.
 17. Task 8 tamamlandı — dataset.py (TrainAudioDataset, SoundscapeWindowDataset, load_soundscape_window) + tests/test_dataset.py (2 test). TDD red/green, train clip ve 5sn soundscape pencere tensor/label contract doğrulandı; full pytest 24/24 geçti. Full-project ruff eski notebook/EDA bulguları nedeniyle temiz değil, task-scoped ruff temiz; commit adımı kullanıcı açıkça istemediği için atlandı.
 18. Task 9 tamamlandı — model.py (BirdCLEFModel timm spectrogram-as-image backbone + FocalLoss) + tests/test_model.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, full pytest 26/26 ve task-scoped ruff check geçti; commit adımı kullanıcı açıkça istemediği için atlandı.
+19. Task 10 tamamlandı — metrics.py (macro_roc_auc_skip_empty) + tests/test_metrics.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, full pytest 28/28 ve task-scoped ruff check geçti. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 
 ## Teknik Stack (Planlanan)
 
@@ -142,4 +145,4 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 - Her task sonunda git commit yapılması planlanıyor
 - Yarışma kuralları `.agent/rules/` altında modüler olarak tanımlı
 - Veri dizini `birdclef-2026/` gitignored
-- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; 5970 Obsidian note ve `graph.canvas` üretildi. Skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
+- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; 5975 Obsidian note ve `graph.canvas` üretildi. Skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
