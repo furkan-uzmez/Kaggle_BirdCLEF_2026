@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 13 tamamlandı)
+> Son güncelleme: 2026-05-23 (Task 14 tamamlandı)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Implementasyon devam ediyor (Task 1–13 tamamlandı) |
+| Faz | Implementasyon devam ediyor (Task 1–14 tamamlandı) |
 
 ## Mevcut Dosya Yapısı
 
@@ -55,6 +55,8 @@ Kaggle_BirdCLEF_2026/
 ├── scripts/
 │   ├── run_eda.py               # EDA rapor üretici (reports/eda/ çıktısı)
 │   └── smoke_train.py           # Task 11 smoke training entrypoint
+├── notebooks/
+│   └── birdclef_2026_modular_baseline.py  # Jupytext-style modular notebook script
 ├── reports/
 │   └── eda/                     # EDA rapor dizini (üretilen çıktılar gitignored)
 │       ├── .gitkeep
@@ -104,14 +106,14 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | 11 | Add Training Loop and Smoke Training Script | ✅ Tamamlandı | `train.py`, `scripts/smoke_train.py`, `tests/test_train.py`, `pyproject.toml`, `uv.lock` |
 | 12 | Add Inference and Submission Writer | ✅ Tamamlandı | `infer.py`, `tests/test_infer.py` |
 | 13 | Add CLI Entrypoints | ✅ Tamamlandı | `cli.py` |
-| 14 | Add Modular Notebook Script | ❌ Yapılmadı | `notebooks/birdclef_2026_modular_baseline.py` |
+| 14 | Add Modular Notebook Script | ✅ Tamamlandı | `notebooks/birdclef_2026_modular_baseline.py` |
 | 15 | Run Full Quality Gate | ❌ Yapılmadı | ruff + pytest + smoke train + inference doğrulama |
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **13 / 15** (Task 1–13)
+- Tamamlanan task: **14 / 15** (Task 1–14)
 - Aktif task: **Yok**
-- Sonraki task: **Task 14 — Add Modular Notebook Script**
+- Sonraki task: **Task 15 — Run Full Quality Gate**
 - Git commit: Bu oturumda commit yapılmadı; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
@@ -138,6 +140,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 20. Task 11 tamamlandı — train.py (train_one_epoch, validate, run_training checkpoint yazımı) + scripts/smoke_train.py + tests/test_train.py (2 test). TorchCodec dependency eklendi; smoke training CPU'da çalışıp `artifacts/checkpoints/smoke.pt` üretti, ardından geçici checkpoint temizlendi. Doğrulama: focused pytest 2/2, full pytest 30/30, task-scoped ruff check, smoke train exit 0.
 21. Task 12 tamamlandı — infer.py (build_submission_frame, checkpoint yükleme, test_soundscapes 5sn segment inference, sigmoid probability, submission.csv yazımı) + tests/test_infer.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, ilgili test subset'i 16/16 ve task-scoped ruff check geçti. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 22. Task 13 tamamlandı — cli.py (`birdclef2026 smoke-train`, `birdclef2026 train`, `birdclef2026 infer`) argparse entrypoint'i eklendi. Doğrulama: `uv run birdclef2026 --help` exit 0 ve komut listesi göründü; `uv run birdclef2026 smoke-train` exit 0 ve `artifacts/checkpoints/smoke.pt` yazdı; task-scoped ruff/py_compile geçti. Geçici smoke checkpoint temizlendi. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
+23. Task 14 tamamlandı — `notebooks/birdclef_2026_modular_baseline.py` Jupytext-style notebook script'i eklendi. Notebook, production logic'i yeniden tanımlamadan paket modülleriyle data contract check, smoke training ve `submission.csv` üretimini orkestre ediyor. Doğrulama: `uv run python -m py_compile notebooks/birdclef_2026_modular_baseline.py` exit 0. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 
 ## Teknik Stack (Planlanan)
 
@@ -154,4 +157,4 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 - Her task sonunda git commit yapılması planlanıyor
 - Yarışma kuralları `.agent/rules/` altında modüler olarak tanımlı
 - Veri dizini `birdclef-2026/` gitignored
-- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; 6002 Obsidian note ve `graph.canvas` üretildi. Skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
+- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; 6009 Obsidian note ve `graph.canvas` üretildi. Skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.

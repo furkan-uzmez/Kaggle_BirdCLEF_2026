@@ -1985,7 +1985,7 @@ git commit -m "feat: add birdclef cli"
 **Files:**
 - Create: `notebooks/birdclef_2026_modular_baseline.py`
 
-- [ ] **Step 1: Write notebook script**
+- [x] **Step 1: Write notebook script**
 
 ```python
 # %% [markdown]
@@ -2034,7 +2034,7 @@ if Path(checkpoint_path).exists():
     print(f"Submission written to: {output_path}")
 ```
 
-- [ ] **Step 2: Verify script imports**
+- [x] **Step 2: Verify script imports**
 
 Run:
 
