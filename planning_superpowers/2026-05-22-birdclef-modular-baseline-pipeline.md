@@ -1594,7 +1594,7 @@ git commit -m "feat: add birdclef validation metric"
 - Create: `src/birdclef2026/train.py`
 - Create: `scripts/smoke_train.py`
 
-- [ ] **Step 1: Implement `train.py` with explicit scalar logging boundaries**
+- [x] **Step 1: Implement `train.py` with explicit scalar logging boundaries**
 
 ```python
 from __future__ import annotations
@@ -1713,7 +1713,7 @@ def run_training(cfg: TrainConfig, smoke: bool = False) -> Path:
     return checkpoint_path
 ```
 
-- [ ] **Step 2: Implement `scripts/smoke_train.py`**
+- [x] **Step 2: Implement `scripts/smoke_train.py`**
 
 ```python
 from birdclef2026.config import TrainConfig
@@ -1725,7 +1725,7 @@ if __name__ == "__main__":
     print(path)
 ```
 
-- [ ] **Step 3: Run smoke training**
+- [x] **Step 3: Run smoke training**
 
 Run:
 
