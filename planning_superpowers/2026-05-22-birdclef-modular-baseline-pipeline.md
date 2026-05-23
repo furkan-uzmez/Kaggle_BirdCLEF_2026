@@ -1381,7 +1381,7 @@ git commit -m "feat: add train audio dataset"
 - Create: `src/birdclef2026/model.py`
 - Create: `tests/test_model.py`
 
-- [ ] **Step 1: Write failing tests for logits and loss scalar**
+- [x] **Step 1: Write failing tests for logits and loss scalar**
 
 Add to `tests/test_model.py`:
 
@@ -1408,7 +1408,7 @@ def test_model_forward_returns_num_class_logits() -> None:
     assert logits.shape == (2, 5)
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1416,9 +1416,9 @@ Run:
 uv run pytest tests/test_model.py -q
 ```
 
-Expected: FAIL because `birdclef2026.model` does not exist.
+Observed: FAIL with `ModuleNotFoundError: No module named 'birdclef2026.model'` before implementation.
 
-- [ ] **Step 3: Implement `model.py`**
+- [x] **Step 3: Implement `model.py`**
 
 ```python
 from __future__ import annotations
@@ -1466,7 +1466,7 @@ class BirdCLEFModel(nn.Module):
         return self.classifier(features)
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
@@ -1474,7 +1474,7 @@ Run:
 uv run pytest tests/test_model.py -q
 ```
 
-Expected: `2 passed`.
+Observed: `2 passed`. Full pytest passed (`26 passed`). Task-scoped ruff passed for `src/birdclef2026/model.py` and `tests/test_model.py`.
 
 - [ ] **Step 5: Commit**
 
