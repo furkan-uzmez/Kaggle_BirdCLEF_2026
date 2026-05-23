@@ -2192,13 +2192,15 @@ Expected: required keys exist, `num_classes == 234`, and the metric dictionary i
 - Create/Update: `submission.csv` as a local artifact, not a source file.
 - Modify source only if this smoke exposes a real defect.
 
-- [ ] **Step 1: Confirm local/public test soundscape availability**
+- [x] **Step 1: Confirm local/public test soundscape availability**
 
 ```bash
 find birdclef-2026/test_soundscapes -maxdepth 1 -name '*.ogg' -print
 ```
 
-Expected: at least one `.ogg` file exists locally. If none exist, this task must be run inside Kaggle Notebook scoring/dry-run context where hidden/public test files are mounted.
+Result: no local `.ogg` files were found under `birdclef-2026/test_soundscapes/`.
+
+Status: **blocked locally / must be re-run in Kaggle environment**. This task stays blocked until it is run inside Kaggle Notebook scoring/dry-run context where hidden/public test files are mounted, or until matching local public test `.ogg` files are provided.
 
 - [ ] **Step 2: Run inference with the real baseline checkpoint**
 
@@ -2237,7 +2239,7 @@ Expected: shape and columns match `sample_submission.csv`; all probabilities are
 - Modify: `notebooks/birdclef_2026_modular_baseline.py` only if dry-run exposes notebook orchestration defects.
 - Create: Kaggle Notebook version/export outside source if needed.
 
-- [ ] **Step 1: Package/attach required assets**
+- [x] **Step 1: Package/attach required assets**
 
 Ensure these are available as Kaggle inputs or notebook files:
 
@@ -2250,13 +2252,17 @@ pyproject.toml or an equivalent install/import path
 
 Also confirm external dependencies are available offline in the Kaggle environment or packaged as allowed Kaggle inputs.
 
-- [ ] **Step 2: Run the modular notebook script locally as a final syntax/import check**
+Result: source package, `configs/baseline.yaml`, `pyproject.toml`, `uv.lock`, and local `artifacts/checkpoints/baseline.pt` exist. The notebook now defaults to this real checkpoint and only runs smoke training when `BIRDCLEF_RUN_SMOKE_TRAIN=1`, so Kaggle CPU scoring does not retrain by default.
+
+- [x] **Step 2: Run the modular notebook script locally as a final syntax/import check**
 
 ```bash
 uv run python -m py_compile notebooks/birdclef_2026_modular_baseline.py
 ```
 
 Expected: exits with status 0.
+
+Result: `uv run python -m py_compile notebooks/birdclef_2026_modular_baseline.py` and `uv run ruff check notebooks/birdclef_2026_modular_baseline.py` exited 0.
 
 - [ ] **Step 3: Run Kaggle Notebook with internet disabled and CPU selected**
 
@@ -2267,6 +2273,8 @@ submission.csv
 ```
 
 is created in the notebook working directory without manual interaction.
+
+Status: **blocked outside Kaggle**. Local `birdclef-2026/test_soundscapes/` has no `.ogg` test files (Task 17), so actual notebook inference dry run and `submission.csv` creation must be executed in Kaggle Notebook with hidden/public test files mounted.
 
 - [ ] **Step 4: Check runtime budget**
 

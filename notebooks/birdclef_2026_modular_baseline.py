@@ -6,6 +6,7 @@
 # Kaggle-compliant submission generation.
 
 # %%
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -37,15 +38,20 @@ print(f"Class count: {len(class_columns)}")
 print(f"Sample submission shape: {sample_submission.shape}")
 
 # %% [markdown]
-# ## Smoke Training
+# ## Checkpoint Selection
 #
-# Run the smallest package-level training path to verify model, data loading,
-# preprocessing, loss, metric, and checkpoint writing work together. Use full
-# training through the CLI or package API once the smoke path is healthy.
+# Kaggle submission notebooks must run inference from an attached checkpoint.
+# They should not retrain by default, because scoring must be CPU-only, offline,
+# non-interactive, and comfortably inside the 90-minute runtime budget. Set
+# `BIRDCLEF_RUN_SMOKE_TRAIN=1` only for a local pipeline smoke check.
 
 # %%
-checkpoint_path = run_training(TrainConfig(), smoke=True)
-print(f"Smoke checkpoint: {checkpoint_path}")
+checkpoint_path = Path(os.getenv("BIRDCLEF_CHECKPOINT_PATH", "artifacts/checkpoints/baseline.pt"))
+if os.getenv("BIRDCLEF_RUN_SMOKE_TRAIN") == "1":
+    checkpoint_path = run_training(TrainConfig(), smoke=True)
+    print(f"Smoke checkpoint: {checkpoint_path}")
+else:
+    print(f"Inference checkpoint: {checkpoint_path}")
 
 # %% [markdown]
 # ## Submission Generation

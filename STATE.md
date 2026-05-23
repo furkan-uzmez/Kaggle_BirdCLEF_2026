@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 16 real baseline checkpoint eğitildi)
+> Son güncelleme: 2026-05-23 (Kaggle inference-only notebook oluşturuldu: `notebooks/kaggle_inference.py`)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Real baseline checkpoint üretildi (Task 1–16) |
+| Faz | Task 18 Kaggle offline notebook dry run Kaggle ortamı/test soundscape mount bekliyor |
 
 ## Mevcut Dosya Yapısı
 
@@ -56,7 +56,9 @@ Kaggle_BirdCLEF_2026/
 │   ├── run_eda.py               # EDA rapor üretici (reports/eda/ çıktısı)
 │   └── smoke_train.py           # Task 11 smoke training entrypoint
 ├── notebooks/
-│   └── birdclef_2026_modular_baseline.py  # Jupytext-style modular notebook script
+│   ├── birdclef_2026_modular_baseline.py  # Jupytext-style modular notebook script
+│   ├── kaggle_inference.py                # Kaggle inference-only notebook (218 satır)
+│   └── kaggle_inference.ipynb             # Kaggle inference notebook (.ipynb format)
 ├── reports/
 │   └── eda/                     # EDA rapor dizini (üretilen çıktılar gitignored)
 │       ├── .gitkeep
@@ -111,12 +113,15 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | 14 | Add Modular Notebook Script | ✅ Tamamlandı | `notebooks/birdclef_2026_modular_baseline.py` |
 | 15 | Run Full Quality Gate | ✅ Tamamlandı* | ruff + pytest + smoke train; public inference local sample olmadığı için skip |
 | 16 | Train a Real Baseline Checkpoint | ✅ Tamamlandı | `artifacts/checkpoints/baseline.pt`; val_loss=0.0009175, val_auc=0.952657 |
+| 17 | Run Submission Inference Smoke | ⚠️ Bloklandı | `birdclef-2026/test_soundscapes/` altında `.ogg` yok; `uv run birdclef2026 infer` sample row_id'deki dosya bulunamadığı için `submission.csv` üretemedi |
+| 18 | Kaggle Offline Notebook Dry Run | ⚠️ Kısmi / Kaggle bekliyor | Notebook real `baseline.pt` checkpoint ile inference varsayılanına alındı; local `py_compile` + ruff geçti; gerçek Kaggle CPU/internet-off dry run test soundscape mount gerektiriyor |
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **16 / 16** (Task 1–16)
-- Aktif task: **Yok**
-- Sonraki task: **Task 17 — real `baseline.pt` ile inference smoke**
+- Tamamlanan task: **16 / 19** (Task 1–16)
+- Kısmi/bloklu task: **Task 17–18** — local `test_soundscapes` `.ogg` yok; gerçek inference/notebook dry run Kaggle mount gerektiriyor
+- Yeni eklenen: **Kaggle inference-only notebook** (`notebooks/kaggle_inference.py`, 218 satır) — model checkpoint'i Kaggle dataset olarak yüklenip inference yapan standalone notebook
+- Sonraki adım: **Model checkpoint'i Kaggle'a dataset olarak yükle, `kaggle_inference.py`'yi Kaggle Notebook'a çevir ve submit et**
 - Git commit: Bu oturumda commit yapılmadı; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
@@ -146,6 +151,13 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 23. Task 14 tamamlandı — `notebooks/birdclef_2026_modular_baseline.py` Jupytext-style notebook script'i eklendi. Notebook, production logic'i yeniden tanımlamadan paket modülleriyle data contract check, smoke training ve `submission.csv` üretimini orkestre ediyor. Doğrulama: `uv run python -m py_compile notebooks/birdclef_2026_modular_baseline.py` exit 0. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 24. Task 15 kalite kapısı çalıştırıldı — `pyproject.toml` Ruff config'inde keşifsel `main.ipynb` exclude edildi; `scripts/run_eda.py`, `src/birdclef2026/eda.py`, `src/birdclef2026/infer.py`, `src/birdclef2026/paths.py` format/lint bulguları düzeltildi. Plan dosyasında Task 15 durumları güncellendi. Doğrulama: `uv run ruff format --check . && uv run ruff check .` exit 0; `uv run pytest` 32 passed; `uv run birdclef2026 smoke-train` exit 0 ve `artifacts/checkpoints/smoke.pt` üretti. `birdclef-2026/test_soundscapes/` altında public `.ogg` olmadığı ve default `artifacts/checkpoints/baseline.pt` bulunmadığı için local inference smoke pass/fail gate olarak uygulanmadı. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 25. Task 16 tamamlandı — `uv run birdclef2026 train` exit 0 ile 3 epoch real baseline eğitildi ve `artifacts/checkpoints/baseline.pt` üretildi. Son metrikler: `val_loss=0.0009175249352572977`, `macro_auc=0.952656979360577`. Checkpoint payload doğrulandı: `model_state_dict`, `model_name`, `num_classes`, `class_columns`, `audio_config`, `metrics`; `num_classes == 234`, `len(class_columns) == 234`. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
+26. Task 17 denendi ancak lokal public test soundscape olmadığı için bloklandı — `find birdclef-2026/test_soundscapes -maxdepth 1 -name '*.ogg' -print` hiç `.ogg` döndürmedi. `uv run birdclef2026 infer` real `artifacts/checkpoints/baseline.pt` yükledikten sonra `birdclef-2026/test_soundscapes/BC2026_Test_0001_S05_20250227_010002.ogg` bulunamadığı için exit 1 verdi; bu nedenle `submission.csv` üretimi ve schema/probability validasyonu tamamlanamadı. Graphify `graphify update .` ve `graphify export obsidian` exit 0 ile çalıştı; skill sürüm uyarısı non-blocking.
+27. Task 18 kısmi tamamlandı — `notebooks/birdclef_2026_modular_baseline.py` Kaggle scoring için default olarak `artifacts/checkpoints/baseline.pt` kullanan inference akışına çevrildi; smoke training yalnızca `BIRDCLEF_RUN_SMOKE_TRAIN=1` ile çalışıyor. Asset varlığı doğrulandı (`src/birdclef2026`, `configs/baseline.yaml`, `pyproject.toml`, `uv.lock`, `artifacts/checkpoints/baseline.pt`). Doğrulama: `uv run python -m py_compile notebooks/birdclef_2026_modular_baseline.py` ve `uv run ruff check notebooks/birdclef_2026_modular_baseline.py` exit 0. Gerçek Kaggle CPU/internet-off dry run, local test `.ogg` olmadığı için Kaggle ortamında yapılmalı.
+28. Kaggle inference-only notebook oluşturuldu — `notebooks/kaggle_inference.py` (218 satır) standalone inference notebook'u eklendi. Notebook, Kaggle data path'lerini (`/kaggle/input/birdclef-2026`, `/kaggle/input/birdclef2026-baseline-checkpoint/baseline.pt`) kullanıyor; tüm helper fonksiyonlar (mono, crop_or_pad, waveform_to_logmel, parse_row_id), model tanımı (BirdCLEFModel) ve inference loop inline olarak tanımlı. Doğrulama: `uv run ruff check notebooks/kaggle_inference.py` ve `uv run python -m py_compile notebooks/kaggle_inference.py` exit 0. Kullanım: model checkpoint'i Kaggle dataset olarak yükle, notebook'u Kaggle'a kopyala ve submit et.
+29. Kaggle inference notebook .ipynb formatına çevrildi — `notebooks/kaggle_inference.ipynb` oluşturuldu. Jupyter Notebook formatında 11 hücre (6 code, 5 markdown). Kaggle'a doğrudan yüklenebilir.
+30. Kaggle inference notebook'a TEST_DIR değişkeni eklendi — `TEST_DIR = DATA_DIR / "test_soundscapes"` tanımlandı ve inference loop'ta kullanıldı. Her iki format da güncellendi (.py ve .ipynb). Doğrulama: `uv run python -m py_compile` ve `uv run ruff check` exit 0.
+31. Kaggle inference notebook mantığı değiştirildi — sample_submission.csv'den row_id okuma yerine, test_soundscapes klasöründeki .ogg dosyalarını listeleyip her dosya için 12 satır (5sn segment) oluşturuyor. row_id formatı: `{audio_path.stem}_{end_time}`. parse_row_id fonksiyonu kaldırıldı. Her iki format da güncellendi (.py 220 satır, .ipynb 328 satır). Doğrulama: `uv run ruff check` ve `uv run python -m py_compile` exit 0.
+32. Kaggle model path ve model architecture düzeltildi — Kaggle model path `/kaggle/input/models/furkanzmez/birdclef-2026-efficientnet-b0/pytorch/default/1/baseline.pt` olarak güncellendi. Model tanımı eğitim sırasındaki ile eşleştirildi: `num_classes=0`, `in_chans=3`, ayrı `classifier` layer, grayscale→RGB dönüşümü. Her iki format da güncellendi (.py 234 satır, .ipynb 341 satır). Doğrulama: `uv run ruff check` ve `uv run python -m py_compile` exit 0.
 
 ## Teknik Stack (Planlanan)
 
