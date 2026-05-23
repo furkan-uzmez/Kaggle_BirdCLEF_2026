@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 11 tamamlandı)
+> Son güncelleme: 2026-05-23 (Task 12 tamamlandı)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Implementasyon devam ediyor (Task 1–11 tamamlandı) |
+| Faz | Implementasyon devam ediyor (Task 1–12 tamamlandı) |
 
 ## Mevcut Dosya Yapısı
 
@@ -28,6 +28,7 @@ Kaggle_BirdCLEF_2026/
 │   ├── dataset.py               # TrainAudioDataset, SoundscapeWindowDataset, load_soundscape_window
 │   ├── labels.py                # make_label_index, encode_primary_label, encode_multilabel
 │   ├── metrics.py               # macro_roc_auc_skip_empty (empty/no-negative sınıfları skip)
+│   ├── infer.py                 # build_submission_frame, infer_submission submission.csv yazımı
 │   ├── model.py                 # BirdCLEFModel timm backbone + FocalLoss
 │   ├── train.py                 # train_one_epoch, validate, run_training checkpoint akışı
 │   ├── seed.py                  # set_reproducibility(seed, deterministic)
@@ -47,6 +48,7 @@ Kaggle_BirdCLEF_2026/
 │   ├── test_split.py            # 3 test: singleton-safe split, reproducibility, seed control
 │   ├── test_dataset.py          # 2 test: train clip + soundscape window Dataset tensor contract
 │   ├── test_metrics.py          # 2 test: competition-like macro ROC-AUC edge cases
+│   ├── test_infer.py            # 2 test: submission schema + probability shape guard
 │   ├── test_model.py            # 2 test: focal loss scalar + model logits shape
 │   └── test_train.py            # 2 test: training loop param update + validation metrics
 ├── scripts/
@@ -99,16 +101,16 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | 9 | Add Model and Loss Module | ✅ Tamamlandı | `model.py`, `tests/test_model.py` |
 | 10 | Add Competition-Like Macro ROC-AUC Metric | ✅ Tamamlandı | `metrics.py`, `tests/test_metrics.py` |
 | 11 | Add Training Loop and Smoke Training Script | ✅ Tamamlandı | `train.py`, `scripts/smoke_train.py`, `tests/test_train.py`, `pyproject.toml`, `uv.lock` |
-| 12 | Add Inference and Submission Writer | ❌ Yapılmadı | `infer.py`, `tests/test_infer.py` |
+| 12 | Add Inference and Submission Writer | ✅ Tamamlandı | `infer.py`, `tests/test_infer.py` |
 | 13 | Add CLI Entrypoints | ❌ Yapılmadı | `cli.py` |
 | 14 | Add Modular Notebook Script | ❌ Yapılmadı | `notebooks/birdclef_2026_modular_baseline.py` |
 | 15 | Run Full Quality Gate | ❌ Yapılmadı | ruff + pytest + smoke train + inference doğrulama |
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **11 / 15** (Task 1–11)
+- Tamamlanan task: **12 / 15** (Task 1–12)
 - Aktif task: **Yok**
-- Sonraki task: **Task 12 — Add Inference and Submission Writer**
+- Sonraki task: **Task 13 — Add CLI Entrypoints**
 - Git commit: Bu oturumda commit yapılmadı; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
@@ -133,6 +135,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 18. Task 9 tamamlandı — model.py (BirdCLEFModel timm spectrogram-as-image backbone + FocalLoss) + tests/test_model.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, full pytest 26/26 ve task-scoped ruff check geçti; commit adımı kullanıcı açıkça istemediği için atlandı.
 19. Task 10 tamamlandı — metrics.py (macro_roc_auc_skip_empty) + tests/test_metrics.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, full pytest 28/28 ve task-scoped ruff check geçti. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 20. Task 11 tamamlandı — train.py (train_one_epoch, validate, run_training checkpoint yazımı) + scripts/smoke_train.py + tests/test_train.py (2 test). TorchCodec dependency eklendi; smoke training CPU'da çalışıp `artifacts/checkpoints/smoke.pt` üretti, ardından geçici checkpoint temizlendi. Doğrulama: focused pytest 2/2, full pytest 30/30, task-scoped ruff check, smoke train exit 0.
+21. Task 12 tamamlandı — infer.py (build_submission_frame, checkpoint yükleme, test_soundscapes 5sn segment inference, sigmoid probability, submission.csv yazımı) + tests/test_infer.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, ilgili test subset'i 16/16 ve task-scoped ruff check geçti. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 
 ## Teknik Stack (Planlanan)
 
@@ -149,4 +152,4 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 - Her task sonunda git commit yapılması planlanıyor
 - Yarışma kuralları `.agent/rules/` altında modüler olarak tanımlı
 - Veri dizini `birdclef-2026/` gitignored
-- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; 5991 Obsidian note ve `graph.canvas` üretildi. Skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
+- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; 6002 Obsidian note ve `graph.canvas` üretildi. Skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
