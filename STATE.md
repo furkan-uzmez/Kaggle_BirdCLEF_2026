@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 1 tamamlandı)
+> Son güncelleme: 2026-05-23 (Task 6 tamamlandı)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Implementasyon başladı (Task 1 tamamlandı) |
+| Faz | Implementasyon devam ediyor (Task 1–6 tamamlandı) |
 
 ## Mevcut Dosya Yapısı
 
@@ -19,9 +19,36 @@ Kaggle_BirdCLEF_2026/
 ├── pyproject.toml               # birdclef2026 paket metadata + dependency'ler
 ├── uv.lock                      # Kilitlenmiş dependency dosyası
 ├── src/birdclef2026/
-│   └── __init__.py              # v0.1.0
+│   ├── __init__.py              # v0.1.0
+│   ├── audio.py                 # mono, crop/pad, load_waveform, waveform_to_logmel
+│   ├── config.py                # AudioConfig, TrainConfig, InferenceConfig dataclass'ları
+│   ├── data_contract.py         # CSV schema, taxonomy order, row_id parsing
+│   ├── eda.py                   # class_distribution_summary, collection_distribution,
+│   │                            # soundscape_label_density, sample_audio_metadata, write_eda_report
+│   ├── labels.py                # make_label_index, encode_primary_label, encode_multilabel
+│   └── paths.py                 # project_root_from_file(), resolve_data_dir()
+├── configs/
+│   └── baseline.yaml            # Varsayılan config (dataclass default'larıyla uyumlu)
+├── tests/
+│   ├── __init__.py              # tests.fixtures import path için package sentinel
+│   ├── fixtures/
+│   │   ├── __init__.py          # fixture package sentinel
+│   │   └── audio.py             # deterministic sine_wave fixture
+│   ├── test_data_contract.py    # 8 test: config defaults + path resolution + data contract
+│   ├── test_audio.py            # 4 test: mono, crop/pad, log-mel tensor contract
+│   ├── test_eda.py              # 3 test: class distribution + label density + collection
+│   └── test_labels.py           # 4 test: single-label + semicolon multi-label encoding
+├── scripts/
+│   └── run_eda.py               # EDA rapor üretici (reports/eda/ çıktısı)
+├── reports/
+│   └── eda/                     # EDA rapor dizini (üretilen çıktılar gitignored)
+│       ├── .gitkeep
+│       └── figures/
+│           └── .gitkeep
 ├── artifacts/
 │   └── .gitkeep                 # Model checkpoint dizini (boş sentinel)
+├── commit_history/
+│   └── 2026-05-23-task2-config-path-resolution.md
 ├── main.ipynb                   # Keşifsel notebook (İngilizceye çevrildi, hatalar düzeltildi)
 ├── birdclef-2026/               # Kaggle veri dizini (gitignored)
 │   ├── train.csv                # 35,549 satır, 15 sütun
@@ -50,11 +77,11 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | # | Task | Durum | Çıktı Dosyaları |
 |---|---|---|---|
 | 1 | Initialize uv Python Project Metadata | ✅ Tamamlandı | `.python-version`, `pyproject.toml`, `src/birdclef2026/__init__.py`, `artifacts/.gitkeep`, `uv.lock` |
-| 2 | Add Configuration and Path Resolution | ❌ Yapılmadı | `config.py`, `paths.py`, `configs/baseline.yaml`, `tests/test_data_contract.py` |
-| 3 | Encode Data Contract and Submission Column Rules | ❌ Yapılmadı | `data_contract.py`, `tests/test_data_contract.py` güncelleme |
-| 4 | Add Reproducible EDA Report | ❌ Yapılmadı | `eda.py`, `scripts/run_eda.py`, `tests/test_eda.py` |
-| 5 | Add Audio Loading and Mel-Spectrogram Utilities | ❌ Yapılmadı | `audio.py`, `tests/test_audio.py`, `tests/fixtures/audio.py` |
-| 6 | Add Label Encoding (Train + Soundscape) | ❌ Yapılmadı | `labels.py`, `tests/test_labels.py` |
+| 2 | Add Configuration and Path Resolution | ✅ Tamamlandı | `config.py`, `paths.py`, `configs/baseline.yaml`, `tests/test_data_contract.py` |
+| 3 | Encode Data Contract and Submission Column Rules | ✅ Tamamlandı | `data_contract.py`, `tests/test_data_contract.py` güncelleme |
+| 4 | Add Reproducible EDA Report | ✅ Tamamlandı | `eda.py`, `scripts/run_eda.py`, `tests/test_eda.py`, `reports/eda/` |
+| 5 | Add Audio Loading and Mel-Spectrogram Utilities | ✅ Tamamlandı | `audio.py`, `tests/test_audio.py`, `tests/fixtures/audio.py`, `tests/__init__.py`, `tests/fixtures/__init__.py` |
+| 6 | Add Label Encoding (Train + Soundscape) | ✅ Tamamlandı | `labels.py`, `tests/test_labels.py` |
 | 7 | Add Deterministic Split and Seed Helpers | ❌ Yapılmadı | `seed.py`, `split.py`, `tests/test_split.py` |
 | 8 | Add PyTorch Dataset Classes | ❌ Yapılmadı | `dataset.py`, `tests/test_dataset.py` |
 | 9 | Add Model and Loss Module | ❌ Yapılmadı | `model.py`, `tests/test_model.py` |
@@ -67,10 +94,10 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **1 / 15** (Task 1: uv proje metadata)
+- Tamamlanan task: **6 / 15** (Task 1–6)
 - Aktif task: **Yok**
-- Sonraki task: **Task 2 — Add Configuration and Path Resolution**
-- Git commit sayısı: **1** (`18f997e` — chore: initialize birdclef2026 uv package metadata)
+- Sonraki task: **Task 7 — Add Deterministic Split and Seed Helpers**
+- Git commit sayısı: Task 6 yerel commit'i sonrası güncellenecek; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
 
@@ -83,6 +110,12 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 7. Kaggle yarışma bilgileri `kaggle_competation_info/` altına kaydedildi
 8. 4 araştırma notu yazıldı (`research/`) — ses derin öğrenmesi stratejileri
 9. Graphify bilgi grafiği oluşturuldu
+10. Task 1 tamamlandı — uv proje metadata, pyproject.toml, __init__.py, uv.lock
+11. Task 2 tamamlandı — config.py, paths.py, configs/baseline.yaml, tests/test_data_contract.py
+12. Task 3 tamamlandı — data_contract.py (ParsedRowId, class_columns_from_taxonomy, validate_sample_submission_columns, parse_row_id) + 4 yeni test
+13. Task 4 tamamlandı — eda.py (class_distribution_summary, collection_distribution, soundscape_label_density, sample_audio_metadata, write_eda_report) + tests/test_eda.py (3 test) + scripts/run_eda.py + reports/eda/ yapısı. torchaudio.info API kaldırıldığı için ffprobe (subprocess) kullanıldı.
+14. Task 5 tamamlandı — audio.py (mono, crop_or_pad, load_waveform, waveform_to_logmel) + tests/fixtures/audio.py deterministic sine_wave fixture + tests/test_audio.py (4 test). TDD red/green, ruff check ve ruff format doğrulandı; commit adımı kullanıcı açıkça istemediği için atlandı.
+15. Task 6 tamamlandı — labels.py (make_label_index, encode_primary_label, encode_multilabel) + tests/test_labels.py (4 test). TDD red/green, focused pytest ve ruff doğrulandı; Task 5'ten kalan sentinel dosyalarla birlikte tek commit olarak hazırlanıyor.
 
 ## Teknik Stack (Planlanan)
 
@@ -99,3 +132,4 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 - Her task sonunda git commit yapılması planlanıyor
 - Yarışma kuralları `.agent/rules/` altında modüler olarak tanımlı
 - Veri dizini `birdclef-2026/` gitignored
+- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; HTML viz node limit uyarısı non-blocking.

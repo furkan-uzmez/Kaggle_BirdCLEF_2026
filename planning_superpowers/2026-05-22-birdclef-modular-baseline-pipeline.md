@@ -886,7 +886,7 @@ git commit -m "feat: add reproducible birdclef eda report"
 - Create: `tests/fixtures/audio.py`
 - Create: `tests/test_audio.py`
 
-- [ ] **Step 1: Write deterministic audio fixture helper**
+- [x] **Step 1: Write deterministic audio fixture helper**
 
 Add to `tests/fixtures/audio.py`:
 
@@ -901,7 +901,7 @@ def sine_wave(sample_rate: int = 32_000, seconds: float = 0.25, freq_hz: float =
     return torch.sin(2 * torch.pi * freq_hz * t).unsqueeze(0)
 ```
 
-- [ ] **Step 2: Write failing tests for crop/pad and mel shape**
+- [x] **Step 2: Write failing tests for crop/pad and mel shape**
 
 Add to `tests/test_audio.py`:
 
@@ -943,7 +943,7 @@ def test_waveform_to_logmel_returns_pseudo_rgb_tensor() -> None:
     assert torch.isfinite(mel).all()
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run:
 
@@ -953,7 +953,7 @@ uv run pytest tests/test_audio.py -q
 
 Expected: FAIL because `birdclef2026.audio` does not exist.
 
-- [ ] **Step 4: Implement `audio.py`**
+- [x] **Step 4: Implement `audio.py`**
 
 ```python
 from __future__ import annotations
@@ -1013,7 +1013,7 @@ def waveform_to_logmel(waveform: torch.Tensor, cfg: AudioConfig) -> torch.Tensor
     return mel.repeat(3, 1, 1)
 ```
 
-- [ ] **Step 5: Run tests to verify pass**
+- [x] **Step 5: Run tests to verify pass**
 
 Run:
 
@@ -1040,7 +1040,7 @@ git commit -m "feat: add audio preprocessing utilities"
 - Create: `src/birdclef2026/labels.py`
 - Create: `tests/test_labels.py`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add to `tests/test_labels.py`:
 
@@ -1070,7 +1070,7 @@ def test_encode_multilabel_ignores_empty_tokens() -> None:
     assert torch.equal(label, torch.tensor([1.0, 0.0, 0.0]))
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1080,7 +1080,7 @@ uv run pytest tests/test_labels.py -q
 
 Expected: FAIL because `birdclef2026.labels` does not exist.
 
-- [ ] **Step 3: Implement `labels.py`**
+- [x] **Step 3: Implement `labels.py`**
 
 ```python
 from __future__ import annotations
@@ -1107,7 +1107,7 @@ def encode_multilabel(primary_label_field: str, label2idx: dict[str, int]) -> to
     return target
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
