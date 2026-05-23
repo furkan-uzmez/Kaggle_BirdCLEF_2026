@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 6 tamamlandı)
+> Son güncelleme: 2026-05-23 (Task 7 tamamlandı)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Implementasyon devam ediyor (Task 1–6 tamamlandı) |
+| Faz | Implementasyon devam ediyor (Task 1–7 tamamlandı) |
 
 ## Mevcut Dosya Yapısı
 
@@ -26,6 +26,8 @@ Kaggle_BirdCLEF_2026/
 │   ├── eda.py                   # class_distribution_summary, collection_distribution,
 │   │                            # soundscape_label_density, sample_audio_metadata, write_eda_report
 │   ├── labels.py                # make_label_index, encode_primary_label, encode_multilabel
+│   ├── seed.py                  # set_reproducibility(seed, deterministic)
+│   ├── split.py                 # singleton-safe deterministic stratified validation split
 │   └── paths.py                 # project_root_from_file(), resolve_data_dir()
 ├── configs/
 │   └── baseline.yaml            # Varsayılan config (dataclass default'larıyla uyumlu)
@@ -37,7 +39,8 @@ Kaggle_BirdCLEF_2026/
 │   ├── test_data_contract.py    # 8 test: config defaults + path resolution + data contract
 │   ├── test_audio.py            # 4 test: mono, crop/pad, log-mel tensor contract
 │   ├── test_eda.py              # 3 test: class distribution + label density + collection
-│   └── test_labels.py           # 4 test: single-label + semicolon multi-label encoding
+│   ├── test_labels.py           # 4 test: single-label + semicolon multi-label encoding
+│   └── test_split.py            # 3 test: singleton-safe split, reproducibility, seed control
 ├── scripts/
 │   └── run_eda.py               # EDA rapor üretici (reports/eda/ çıktısı)
 ├── reports/
@@ -82,7 +85,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | 4 | Add Reproducible EDA Report | ✅ Tamamlandı | `eda.py`, `scripts/run_eda.py`, `tests/test_eda.py`, `reports/eda/` |
 | 5 | Add Audio Loading and Mel-Spectrogram Utilities | ✅ Tamamlandı | `audio.py`, `tests/test_audio.py`, `tests/fixtures/audio.py`, `tests/__init__.py`, `tests/fixtures/__init__.py` |
 | 6 | Add Label Encoding (Train + Soundscape) | ✅ Tamamlandı | `labels.py`, `tests/test_labels.py` |
-| 7 | Add Deterministic Split and Seed Helpers | ❌ Yapılmadı | `seed.py`, `split.py`, `tests/test_split.py` |
+| 7 | Add Deterministic Split and Seed Helpers | ✅ Tamamlandı | `seed.py`, `split.py`, `tests/test_split.py` |
 | 8 | Add PyTorch Dataset Classes | ❌ Yapılmadı | `dataset.py`, `tests/test_dataset.py` |
 | 9 | Add Model and Loss Module | ❌ Yapılmadı | `model.py`, `tests/test_model.py` |
 | 10 | Add Competition-Like Macro ROC-AUC Metric | ❌ Yapılmadı | `metrics.py`, `tests/test_metrics.py` |
@@ -94,10 +97,10 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **6 / 15** (Task 1–6)
+- Tamamlanan task: **7 / 15** (Task 1–7)
 - Aktif task: **Yok**
-- Sonraki task: **Task 7 — Add Deterministic Split and Seed Helpers**
-- Git commit sayısı: Task 6 yerel commit'i sonrası güncellenecek; aktif branch `feature/no-ref_FK_label-encoders`
+- Sonraki task: **Task 8 — Add PyTorch Dataset Classes**
+- Git commit: Bu oturumda commit yapılmadı; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
 
@@ -116,6 +119,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 13. Task 4 tamamlandı — eda.py (class_distribution_summary, collection_distribution, soundscape_label_density, sample_audio_metadata, write_eda_report) + tests/test_eda.py (3 test) + scripts/run_eda.py + reports/eda/ yapısı. torchaudio.info API kaldırıldığı için ffprobe (subprocess) kullanıldı.
 14. Task 5 tamamlandı — audio.py (mono, crop_or_pad, load_waveform, waveform_to_logmel) + tests/fixtures/audio.py deterministic sine_wave fixture + tests/test_audio.py (4 test). TDD red/green, ruff check ve ruff format doğrulandı; commit adımı kullanıcı açıkça istemediği için atlandı.
 15. Task 6 tamamlandı — labels.py (make_label_index, encode_primary_label, encode_multilabel) + tests/test_labels.py (4 test). TDD red/green, focused pytest ve ruff doğrulandı; Task 5'ten kalan sentinel dosyalarla birlikte tek commit olarak hazırlanıyor.
+16. Task 7 tamamlandı — seed.py (Python/NumPy/PyTorch seed kontrolü) + split.py (singleton label'ları train'de tutan stratified split) + tests/test_split.py (3 test). TDD red/green, focused pytest, full pytest ve task-scoped ruff check doğrulandı; commit adımı kullanıcı açıkça istemediği için atlandı.
 
 ## Teknik Stack (Planlanan)
 

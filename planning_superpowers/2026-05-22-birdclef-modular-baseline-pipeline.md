@@ -1135,7 +1135,7 @@ git commit -m "feat: add label encoders"
 - Create: `src/birdclef2026/split.py`
 - Create: `tests/test_split.py`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Add to `tests/test_split.py`:
 
@@ -1163,7 +1163,7 @@ def test_stratified_split_keeps_singleton_labels_in_train() -> None:
     assert len(train_df) + len(val_df) == len(df)
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1173,7 +1173,7 @@ uv run pytest tests/test_split.py -q
 
 Expected: FAIL because `birdclef2026.split` does not exist.
 
-- [ ] **Step 3: Implement `seed.py`**
+- [x] **Step 3: Implement `seed.py`**
 
 ```python
 from __future__ import annotations
@@ -1205,7 +1205,7 @@ def set_reproducibility(seed: int = 42, deterministic: bool = True) -> None:
             torch.use_deterministic_algorithms(True)
 ```
 
-- [ ] **Step 4: Implement `split.py`**
+- [x] **Step 4: Implement `split.py`**
 
 ```python
 from __future__ import annotations
@@ -1236,7 +1236,7 @@ def stratified_split_keep_singletons_in_train(
     return train_df.reset_index(drop=True), val_df.reset_index(drop=True)
 ```
 
-- [ ] **Step 5: Run tests to verify pass**
+- [x] **Step 5: Run tests to verify pass**
 
 Run:
 
@@ -1244,7 +1244,7 @@ Run:
 uv run pytest tests/test_split.py -q
 ```
 
-Expected: `1 passed`.
+Expected: focused split/seed tests pass (`3 passed` in implementation).
 
 - [ ] **Step 6: Commit**
 
