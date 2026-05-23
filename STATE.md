@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 7 tamamlandı)
+> Son güncelleme: 2026-05-23 (Task 8 tamamlandı)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Implementasyon devam ediyor (Task 1–7 tamamlandı) |
+| Faz | Implementasyon devam ediyor (Task 1–8 tamamlandı) |
 
 ## Mevcut Dosya Yapısı
 
@@ -25,6 +25,7 @@ Kaggle_BirdCLEF_2026/
 │   ├── data_contract.py         # CSV schema, taxonomy order, row_id parsing
 │   ├── eda.py                   # class_distribution_summary, collection_distribution,
 │   │                            # soundscape_label_density, sample_audio_metadata, write_eda_report
+│   ├── dataset.py               # TrainAudioDataset, SoundscapeWindowDataset, load_soundscape_window
 │   ├── labels.py                # make_label_index, encode_primary_label, encode_multilabel
 │   ├── seed.py                  # set_reproducibility(seed, deterministic)
 │   ├── split.py                 # singleton-safe deterministic stratified validation split
@@ -40,7 +41,8 @@ Kaggle_BirdCLEF_2026/
 │   ├── test_audio.py            # 4 test: mono, crop/pad, log-mel tensor contract
 │   ├── test_eda.py              # 3 test: class distribution + label density + collection
 │   ├── test_labels.py           # 4 test: single-label + semicolon multi-label encoding
-│   └── test_split.py            # 3 test: singleton-safe split, reproducibility, seed control
+│   ├── test_split.py            # 3 test: singleton-safe split, reproducibility, seed control
+│   └── test_dataset.py          # 2 test: train clip + soundscape window Dataset tensor contract
 ├── scripts/
 │   └── run_eda.py               # EDA rapor üretici (reports/eda/ çıktısı)
 ├── reports/
@@ -86,7 +88,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | 5 | Add Audio Loading and Mel-Spectrogram Utilities | ✅ Tamamlandı | `audio.py`, `tests/test_audio.py`, `tests/fixtures/audio.py`, `tests/__init__.py`, `tests/fixtures/__init__.py` |
 | 6 | Add Label Encoding (Train + Soundscape) | ✅ Tamamlandı | `labels.py`, `tests/test_labels.py` |
 | 7 | Add Deterministic Split and Seed Helpers | ✅ Tamamlandı | `seed.py`, `split.py`, `tests/test_split.py` |
-| 8 | Add PyTorch Dataset Classes | ❌ Yapılmadı | `dataset.py`, `tests/test_dataset.py` |
+| 8 | Add PyTorch Dataset Classes | ✅ Tamamlandı | `dataset.py`, `tests/test_dataset.py` |
 | 9 | Add Model and Loss Module | ❌ Yapılmadı | `model.py`, `tests/test_model.py` |
 | 10 | Add Competition-Like Macro ROC-AUC Metric | ❌ Yapılmadı | `metrics.py`, `tests/test_metrics.py` |
 | 11 | Add Training Loop and Smoke Training Script | ❌ Yapılmadı | `train.py`, `scripts/smoke_train.py` |
@@ -97,9 +99,9 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **7 / 15** (Task 1–7)
+- Tamamlanan task: **8 / 15** (Task 1–8)
 - Aktif task: **Yok**
-- Sonraki task: **Task 8 — Add PyTorch Dataset Classes**
+- Sonraki task: **Task 9 — Add Model and Loss Module**
 - Git commit: Bu oturumda commit yapılmadı; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
@@ -120,6 +122,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 14. Task 5 tamamlandı — audio.py (mono, crop_or_pad, load_waveform, waveform_to_logmel) + tests/fixtures/audio.py deterministic sine_wave fixture + tests/test_audio.py (4 test). TDD red/green, ruff check ve ruff format doğrulandı; commit adımı kullanıcı açıkça istemediği için atlandı.
 15. Task 6 tamamlandı — labels.py (make_label_index, encode_primary_label, encode_multilabel) + tests/test_labels.py (4 test). TDD red/green, focused pytest ve ruff doğrulandı; Task 5'ten kalan sentinel dosyalarla birlikte tek commit olarak hazırlanıyor.
 16. Task 7 tamamlandı — seed.py (Python/NumPy/PyTorch seed kontrolü) + split.py (singleton label'ları train'de tutan stratified split) + tests/test_split.py (3 test). TDD red/green, focused pytest, full pytest ve task-scoped ruff check doğrulandı; commit adımı kullanıcı açıkça istemediği için atlandı.
+17. Task 8 tamamlandı — dataset.py (TrainAudioDataset, SoundscapeWindowDataset, load_soundscape_window) + tests/test_dataset.py (2 test). TDD red/green, train clip ve 5sn soundscape pencere tensor/label contract doğrulandı; full pytest 24/24 geçti. Full-project ruff eski notebook/EDA bulguları nedeniyle temiz değil, task-scoped ruff temiz; commit adımı kullanıcı açıkça istemediği için atlandı.
 
 ## Teknik Stack (Planlanan)
 
@@ -136,4 +139,4 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 - Her task sonunda git commit yapılması planlanıyor
 - Yarışma kuralları `.agent/rules/` altında modüler olarak tanımlı
 - Veri dizini `birdclef-2026/` gitignored
-- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; HTML viz node limit uyarısı non-blocking.
+- Graphify güncellendi: `graphify update .` ve `graphify export obsidian` 2026-05-23 tarihinde başarıyla çalıştı; 5941 Obsidian note ve `graph.canvas` üretildi. Skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.

@@ -1263,7 +1263,7 @@ git commit -m "feat: add deterministic split helpers"
 - Create: `src/birdclef2026/dataset.py`
 - Create: `tests/test_dataset.py`
 
-- [ ] **Step 1: Write failing dataset tests using monkeypatched audio loading**
+- [x] **Step 1: Write failing dataset tests using monkeypatched audio loading**
 
 Add to `tests/test_dataset.py`:
 
@@ -1301,7 +1301,7 @@ def test_train_audio_dataset_returns_mel_and_label(monkeypatch) -> None:
     assert target.tolist() == [1.0, 0.0]
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -1309,9 +1309,9 @@ Run:
 uv run pytest tests/test_dataset.py -q
 ```
 
-Expected: FAIL because `birdclef2026.dataset` does not exist.
+Observed: FAIL with `ModuleNotFoundError: No module named 'birdclef2026.dataset'` before implementation.
 
-- [ ] **Step 3: Implement `dataset.py`**
+- [x] **Step 3: Implement `dataset.py`**
 
 ```python
 from __future__ import annotations
@@ -1354,7 +1354,7 @@ class TrainAudioDataset(Dataset):
         return mel, target
 ```
 
-- [ ] **Step 4: Run tests to verify pass**
+- [x] **Step 4: Run tests to verify pass**
 
 Run:
 
@@ -1362,7 +1362,7 @@ Run:
 uv run pytest tests/test_dataset.py -q
 ```
 
-Expected: `1 passed`.
+Observed: `2 passed`. Implementation covers `TrainAudioDataset` plus `SoundscapeWindowDataset` for labeled 5-second soundscape windows; full pytest passed (`24 passed`). Task-scoped ruff passed for `src/birdclef2026/dataset.py` and `tests/test_dataset.py`. Full-project ruff still has pre-existing unrelated `main.ipynb`, `eda.py`, `paths.py`, and `scripts/run_eda.py` findings.
 
 - [ ] **Step 5: Commit**
 
