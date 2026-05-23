@@ -1,4 +1,4 @@
-"""Typed runtime, training and inference configuration dataclasses."""
+"""Typed runtime, training, and inference configuration dataclasses."""
 
 from __future__ import annotations
 
@@ -8,8 +8,6 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class AudioConfig:
-    """Audio preprocessing parameters aligned with competition constraints."""
-
     sample_rate: int = 32_000
     duration_seconds: float = 5.0
     n_fft: int = 1024
@@ -21,14 +19,11 @@ class AudioConfig:
 
     @property
     def target_length(self) -> int:
-        """Number of samples in one competition window (sample_rate * duration)."""
         return int(self.sample_rate * self.duration_seconds)
 
 
 @dataclass(frozen=True)
 class TrainConfig:
-    """Training hyperparameters and metadata."""
-
     seed: int = 42
     num_classes: int = 234
     batch_size: int = 16
@@ -46,8 +41,6 @@ class TrainConfig:
 
 @dataclass(frozen=True)
 class InferenceConfig:
-    """Inference / submission generation parameters."""
-
     num_classes: int = 234
     batch_size: int = 8
     checkpoint_path: Path = Path("artifacts/checkpoints/baseline.pt")
