@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 REQUIRED_DATA_FILES = (
     "train.csv",
     "taxonomy.csv",
@@ -35,15 +34,11 @@ def resolve_data_dir(
     ]
     for candidate in search:
         candidate = candidate.resolve()
-        if candidate.exists() and all(
-            (candidate / name).exists() for name in REQUIRED_DATA_FILES
-        ):
+        if candidate.exists() and all((candidate / name).exists() for name in REQUIRED_DATA_FILES):
             return candidate
         if candidate.exists() and not any(
             (candidate / name).exists() for name in REQUIRED_DATA_FILES
         ):
             return candidate
     formatted = "\n".join(f"- {p}" for p in search)
-    raise FileNotFoundError(
-        f"Could not resolve BirdCLEF data directory. Checked:\n{formatted}"
-    )
+    raise FileNotFoundError(f"Could not resolve BirdCLEF data directory. Checked:\n{formatted}")

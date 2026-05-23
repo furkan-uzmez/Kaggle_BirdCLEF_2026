@@ -34,10 +34,7 @@ def build_submission_frame(
         len(probability_rows[0]) if probability_rows else 0,
     )
     if actual_shape != expected_shape:
-        raise ValueError(
-            "probabilities must have shape "
-            f"{expected_shape}, got {actual_shape}"
-        )
+        raise ValueError(f"probabilities must have shape {expected_shape}, got {actual_shape}")
     prob_df = pd.DataFrame(probability_rows, columns=pd.Index(class_columns))
     out = sample_submission[["row_id"]].copy()
     return pd.concat([out, prob_df], axis=1)

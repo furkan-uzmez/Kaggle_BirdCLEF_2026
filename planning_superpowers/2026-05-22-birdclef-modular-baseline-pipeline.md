@@ -2060,7 +2060,7 @@ git commit -m "docs: add modular baseline notebook script"
 **Files:**
 - Modify: files changed by earlier tasks only when tests expose defects.
 
-- [ ] **Step 1: Run formatter/linter check**
+- [x] **Step 1: Run formatter/linter check**
 
 Run:
 
@@ -2072,7 +2072,7 @@ uv run ruff check .
 
 Expected: both commands exit with status 0.
 
-- [ ] **Step 2: Run unit tests**
+- [x] **Step 2: Run unit tests**
 
 Run:
 
@@ -2082,7 +2082,7 @@ uv run pytest
 
 Expected: all tests pass.
 
-- [ ] **Step 3: Run smoke training**
+- [x] **Step 3: Run smoke training**
 
 Run:
 
@@ -2093,6 +2093,10 @@ uv run birdclef2026 smoke-train
 Expected: command exits with status 0 and writes `artifacts/checkpoints/smoke.pt`.
 
 - [ ] **Step 4: Run local public inference smoke if `test_soundscapes/` public sample exists**
+
+Observed during Task 15: skipped as pass/fail gate because local `birdclef-2026/test_soundscapes/`
+has no public `.ogg` sample and default `artifacts/checkpoints/baseline.pt` is not present; smoke
+training did create `artifacts/checkpoints/smoke.pt`.
 
 Run:
 
