@@ -1,6 +1,6 @@
 # BirdCLEF 2026 — Proje Durumu
 
-> Son güncelleme: 2026-05-23 (Task 12 tamamlandı)
+> Son güncelleme: 2026-05-23 (Task 13 tamamlandı)
 
 ## Genel Bakış
 
@@ -9,7 +9,7 @@
 | Yarışma | BirdCLEF+ 2026 (Kaggle) — 234 kuş türü ses sınıflandırma |
 | Metrik | Macro ROC-AUC (empty-class skip) |
 | Deadline | Kaggle zaman çizelgesine bağlı |
-| Faz | Implementasyon devam ediyor (Task 1–12 tamamlandı) |
+| Faz | Implementasyon devam ediyor (Task 1–13 tamamlandı) |
 
 ## Mevcut Dosya Yapısı
 
@@ -21,6 +21,7 @@ Kaggle_BirdCLEF_2026/
 ├── src/birdclef2026/
 │   ├── __init__.py              # v0.1.0
 │   ├── audio.py                 # mono, crop/pad, load_waveform, waveform_to_logmel
+│   ├── cli.py                   # birdclef2026 smoke-train/train/infer CLI entrypoint
 │   ├── config.py                # AudioConfig, TrainConfig, InferenceConfig dataclass'ları
 │   ├── data_contract.py         # CSV schema, taxonomy order, row_id parsing
 │   ├── eda.py                   # class_distribution_summary, collection_distribution,
@@ -102,15 +103,15 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 | 10 | Add Competition-Like Macro ROC-AUC Metric | ✅ Tamamlandı | `metrics.py`, `tests/test_metrics.py` |
 | 11 | Add Training Loop and Smoke Training Script | ✅ Tamamlandı | `train.py`, `scripts/smoke_train.py`, `tests/test_train.py`, `pyproject.toml`, `uv.lock` |
 | 12 | Add Inference and Submission Writer | ✅ Tamamlandı | `infer.py`, `tests/test_infer.py` |
-| 13 | Add CLI Entrypoints | ❌ Yapılmadı | `cli.py` |
+| 13 | Add CLI Entrypoints | ✅ Tamamlandı | `cli.py` |
 | 14 | Add Modular Notebook Script | ❌ Yapılmadı | `notebooks/birdclef_2026_modular_baseline.py` |
 | 15 | Run Full Quality Gate | ❌ Yapılmadı | ruff + pytest + smoke train + inference doğrulama |
 
 ## İlerleme Özeti
 
-- Tamamlanan task: **12 / 15** (Task 1–12)
+- Tamamlanan task: **13 / 15** (Task 1–13)
 - Aktif task: **Yok**
-- Sonraki task: **Task 13 — Add CLI Entrypoints**
+- Sonraki task: **Task 14 — Add Modular Notebook Script**
 - Git commit: Bu oturumda commit yapılmadı; aktif branch `feature/no-ref_FK_label-encoders`
 
 ## Önceki Session'larda Yapılanlar
@@ -136,6 +137,7 @@ Hedef: `main.ipynb`'deki keşifsel kodu test edilmiş, modüler bir Python paket
 19. Task 10 tamamlandı — metrics.py (macro_roc_auc_skip_empty) + tests/test_metrics.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, full pytest 28/28 ve task-scoped ruff check geçti. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 20. Task 11 tamamlandı — train.py (train_one_epoch, validate, run_training checkpoint yazımı) + scripts/smoke_train.py + tests/test_train.py (2 test). TorchCodec dependency eklendi; smoke training CPU'da çalışıp `artifacts/checkpoints/smoke.pt` üretti, ardından geçici checkpoint temizlendi. Doğrulama: focused pytest 2/2, full pytest 30/30, task-scoped ruff check, smoke train exit 0.
 21. Task 12 tamamlandı — infer.py (build_submission_frame, checkpoint yükleme, test_soundscapes 5sn segment inference, sigmoid probability, submission.csv yazımı) + tests/test_infer.py (2 test). TDD red/green doğrulandı; focused pytest 2/2, ilgili test subset'i 16/16 ve task-scoped ruff check geçti. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
+22. Task 13 tamamlandı — cli.py (`birdclef2026 smoke-train`, `birdclef2026 train`, `birdclef2026 infer`) argparse entrypoint'i eklendi. Doğrulama: `uv run birdclef2026 --help` exit 0 ve komut listesi göründü; `uv run birdclef2026 smoke-train` exit 0 ve `artifacts/checkpoints/smoke.pt` yazdı; task-scoped ruff/py_compile geçti. Geçici smoke checkpoint temizlendi. Graphify `graphify update .` ve `graphify export obsidian` ile güncellendi; skill sürüm uyarısı ve HTML viz node-limit uyarısı non-blocking.
 
 ## Teknik Stack (Planlanan)
 
