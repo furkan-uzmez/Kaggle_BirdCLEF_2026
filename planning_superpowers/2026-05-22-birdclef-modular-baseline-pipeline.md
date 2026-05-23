@@ -2139,6 +2139,191 @@ Expected: no uncommitted source changes except ignored artifacts such as `artifa
 
 ---
 
+### Task 16: Train a Real Baseline Checkpoint
+
+**Objective:** Produce a real `artifacts/checkpoints/baseline.pt` checkpoint for submission inference. The existing `smoke.pt` only proves pipeline continuity and must not be treated as a real competition model.
+
+**Files:**
+- Modify: `configs/baseline.yaml` only if runtime/model settings need explicit tuning.
+- Create/Update: `artifacts/checkpoints/baseline.pt` as a local artifact, not a source file.
+- Create/Update: optional training notes under `reports/` if metrics are recorded.
+
+- [x] **Step 1: Confirm training config and resource budget**
+
+Check that `TrainConfig` / `configs/baseline.yaml` uses CPU/GPU settings appropriate for the local machine and that training does not depend on hidden test data.
+
+- [x] **Step 2: Run full baseline training**
+
+```bash
+cd /home/furkan/Projects/Kaggle_BirdCLEF_2026
+uv run birdclef2026 train
+```
+
+Expected: command exits with status 0 and writes:
+
+```text
+artifacts/checkpoints/baseline.pt
+```
+
+- [x] **Step 3: Verify checkpoint payload**
+
+```bash
+python - <<'PY'
+import torch
+ckpt = torch.load('artifacts/checkpoints/baseline.pt', map_location='cpu')
+required = {'model_state_dict', 'model_name', 'num_classes', 'class_columns', 'audio_config', 'metrics'}
+missing = required - set(ckpt)
+assert not missing, missing
+assert ckpt['num_classes'] == 234
+assert len(ckpt['class_columns']) == 234
+print(ckpt['model_name'], ckpt['metrics'])
+PY
+```
+
+Expected: required keys exist, `num_classes == 234`, and the metric dictionary is printed.
+
+---
+
+### Task 17: Run Submission Inference Smoke
+
+**Objective:** Prove that the inference pipeline can generate a Kaggle-shaped `submission.csv` from `sample_submission.csv`, `test_soundscapes/`, and a checkpoint.
+
+**Files:**
+- Create/Update: `submission.csv` as a local artifact, not a source file.
+- Modify source only if this smoke exposes a real defect.
+
+- [ ] **Step 1: Confirm local/public test soundscape availability**
+
+```bash
+find birdclef-2026/test_soundscapes -maxdepth 1 -name '*.ogg' -print
+```
+
+Expected: at least one `.ogg` file exists locally. If none exist, this task must be run inside Kaggle Notebook scoring/dry-run context where hidden/public test files are mounted.
+
+- [ ] **Step 2: Run inference with the real baseline checkpoint**
+
+```bash
+uv run birdclef2026 infer
+```
+
+Expected: command exits with status 0 and writes `submission.csv`.
+
+- [ ] **Step 3: Validate submission schema and probability range**
+
+```bash
+python - <<'PY'
+import pandas as pd
+sample = pd.read_csv('birdclef-2026/sample_submission.csv')
+sub = pd.read_csv('submission.csv')
+assert sub.columns.tolist() == sample.columns.tolist()
+assert sub.shape == sample.shape
+probs = sub.drop(columns=['row_id'])
+assert probs.ge(0).all().all()
+assert probs.le(1).all().all()
+assert sub['row_id'].tolist() == sample['row_id'].tolist()
+print(sub.shape)
+PY
+```
+
+Expected: shape and columns match `sample_submission.csv`; all probabilities are in `[0, 1]`.
+
+---
+
+### Task 18: Kaggle Offline Notebook Dry Run
+
+**Objective:** Verify that the notebook submission path works under Kaggle Code Competition constraints: CPU, internet disabled, attached inputs only, and output file named exactly `submission.csv`.
+
+**Files:**
+- Modify: `notebooks/birdclef_2026_modular_baseline.py` only if dry-run exposes notebook orchestration defects.
+- Create: Kaggle Notebook version/export outside source if needed.
+
+- [ ] **Step 1: Package/attach required assets**
+
+Ensure these are available as Kaggle inputs or notebook files:
+
+```text
+src/birdclef2026/
+configs/baseline.yaml
+artifacts/checkpoints/baseline.pt
+pyproject.toml or an equivalent install/import path
+```
+
+Also confirm external dependencies are available offline in the Kaggle environment or packaged as allowed Kaggle inputs.
+
+- [ ] **Step 2: Run the modular notebook script locally as a final syntax/import check**
+
+```bash
+uv run python -m py_compile notebooks/birdclef_2026_modular_baseline.py
+```
+
+Expected: exits with status 0.
+
+- [ ] **Step 3: Run Kaggle Notebook with internet disabled and CPU selected**
+
+Expected:
+
+```text
+submission.csv
+```
+
+is created in the notebook working directory without manual interaction.
+
+- [ ] **Step 4: Check runtime budget**
+
+Expected: notebook startup + inference stays under the official CPU runtime limit (<= 90 minutes).
+
+---
+
+### Task 19: Final Submission Readiness Review
+
+**Objective:** Decide whether the current baseline is safe to submit and document the exact artifact/version used.
+
+**Files:**
+- Update: `STATE.md`
+- Optional: create a submission note under `reports/` with checkpoint, metrics, command outputs, and Kaggle notebook version.
+
+- [ ] **Step 1: Re-run local source quality gate**
+
+```bash
+uv run ruff format --check .
+uv run ruff check .
+uv run pytest
+```
+
+Expected: all commands exit with status 0.
+
+- [ ] **Step 2: Record artifact provenance**
+
+Capture:
+
+```text
+checkpoint path
+checkpoint metrics
+class column count/order source
+training command
+notebook version/export
+dependency lock status
+```
+
+- [ ] **Step 3: Confirm Kaggle rule compliance**
+
+Check against `.agent/rules/`:
+
+```text
+internet disabled
+CPU runtime <= 90 minutes
+output named exactly submission.csv
+234 species probability columns
+no hidden-test leakage/manual labeling
+allowed external assets only
+```
+
+- [ ] **Step 4: Submit only after `submission.csv` validates**
+
+Expected: Kaggle accepts the notebook/submission format. Track daily submission count and selected final submissions.
+
+---
+
 ## Self-Review
 
 ### 1. Spec coverage
